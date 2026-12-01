@@ -1,0 +1,5 @@
+description: "Conformed dimensions shared by the marts: date, store and item"
+run_after:
+  - silver.calendar_days
+  - silver.items
+  - silver.stores
