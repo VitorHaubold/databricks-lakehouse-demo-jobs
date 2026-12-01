@@ -1,0 +1,49 @@
+{
+  "stockout_risk.vw_stockout_risk_latest": {
+    "as_of_date": "date",
+    "store_id": "string",
+    "state_id": "string",
+    "item_id": "string",
+    "dept_id": "string",
+    "category_id": "string",
+    "on_hand_units": "int",
+    "inbound_units_7d": "int",
+    "forecast_units_7d": "double",
+    "days_of_cover": "double",
+    "est_stockout_date": "date",
+    "p_stockout": "double",
+    "risk_level": "string",
+    "top_reason": "string",
+    "data_source": "string"
+  },
+  "ops.pipeline_runs": {
+    "run_id": "string",
+    "task_name": "string",
+    "env": "string",
+    "rows_in": "bigint",
+    "rows_out": "bigint",
+    "status": "string",
+    "started_ts": "timestamp",
+    "finished_ts": "timestamp"
+  },
+  "ops.dq_results": {
+    "run_id": "string",
+    "table_name": "string",
+    "rule_name": "string",
+    "rows_checked": "bigint",
+    "rows_failed": "bigint",
+    "passed": "boolean"
+  },
+  "ops.quarantine": {
+    "run_id": "string",
+    "source_table": "string",
+    "rule_name": "string"
+  },
+  "ops.reconciliation": {
+    "run_id": "string",
+    "check_name": "string",
+    "legacy_value": "bigint",
+    "lakehouse_value": "bigint",
+    "matches": "boolean"
+  }
+}
