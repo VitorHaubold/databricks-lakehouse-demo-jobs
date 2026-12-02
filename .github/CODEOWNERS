@@ -1,0 +1,9 @@
+# Who reviews what. GitHub uses the LAST matching line, so the default comes first and narrower
+# paths follow. Vitor is the only person today, so every line names him; the comment after each
+# block names the team that would own it in a company. jobs/ has one line: a new job needs none.
+
+# Default: the platform team (the bundle, the pins, the workflows and the tests).
+*                       @VitorHaubold
+
+# Jobs: every folder under jobs/. Team: the data engineers.
+/jobs/                  @VitorHaubold

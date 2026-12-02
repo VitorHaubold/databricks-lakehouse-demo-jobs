@@ -1,0 +1,31 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+.databrickscfg
+
+# The platform checkout CI makes next to the jobs
+.platform/
+
+# Databricks bundle
+.databricks/
+
+# Python and notebooks
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Editors and OS (the committed MCP config is the one file kept)
+.vscode/*
+!.vscode/mcp.json
+.idea/
+.DS_Store
+
+# Claude Code personal permission overrides (never shared)
+.claude/settings.local.json
