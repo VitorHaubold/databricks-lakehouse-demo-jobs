@@ -1,0 +1,56 @@
+[project]
+name = "stockout-radar-jobs"
+version = "0.0.0"
+description = "Jobs of the Stockout Radar lakehouse: notebooks, SQL steps and their tests."
+requires-python = ">=3.12,<3.13"
+
+# Not a package: the repo holds job folders and tests. The platform comes from its release wheel;
+# keep the version in step with platform.yml and the workflow refs (tests/test_platform_pin.py).
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "stockout-radar[context] @ https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v2.0.1/stockout_radar-2.0.1-py3-none-any.whl",
+    "delta-spark==4.4.1",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "pyarrow>=26.0.1",
+    "pyspark==4.2.0",
+    "pytest>=9.2.0",
+    "pyyaml>=6.0.4",
+    "requests>=2.31",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Python only: ruff 0.17 would also reformat code blocks in Markdown docs.
+include = ["*.py", "*.pyi", "*.ipynb", "**/pyproject.toml"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "PL", "RUF"]
+
+# The platform wheel is installed, but its imports stay grouped as in the platform repo.
+[tool.ruff.lint.isort]
+known-first-party = ["lakehouse"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 6
+max-branches = 12
+max-statements = 50
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004"]
+# Databricks provides `spark` and `dbutils` to notebooks.
+"jobs/**/*.ipynb" = ["F821"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --import-mode=importlib"
+pythonpath = ["tests"]
+markers = ["spark: local PySpark + Delta tests"]
