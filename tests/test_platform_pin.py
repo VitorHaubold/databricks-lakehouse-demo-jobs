@@ -9,7 +9,13 @@ WORKFLOWS = (
     ".github/workflows/deploy.yml",
     ".github/workflows/release.yml",
 )
-WHEEL_FILES = (".mcp.json", ".cursor/mcp.json", ".vscode/mcp.json", "pyproject.toml")
+WHEEL_FILES = (
+    ".mcp.json",
+    ".cursor/mcp.json",
+    ".vscode/mcp.json",
+    "pyproject.toml",
+    "jobs/_generate.ipynb",
+)
 WHEEL = re.compile(r"platform-v(\d+\.\d+\.\d+)/stockout_radar-(\d+\.\d+\.\d+)-py3")
 
 
