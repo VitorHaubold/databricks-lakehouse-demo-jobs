@@ -7,6 +7,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # A manual run re-checks main, e.g. after a platform release.
+  workflow_dispatch:
 
 permissions:
   contents: read
