@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   deploy:
-    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-deploy.yml@platform-v2.0.1
+    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-deploy.yml@platform-v2.1.0
     with:
-      platform_version: 2.0.1
+      platform_version: 2.1.0
     secrets: inherit

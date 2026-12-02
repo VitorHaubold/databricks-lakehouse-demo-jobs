@@ -3,7 +3,7 @@
     "stockout-context": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["--from", "stockout-radar[context] @ https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v2.0.1/stockout_radar-2.0.1-py3-none-any.whl", "stockout-context"]
+      "args": ["--from", "stockout-radar[context] @ https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v2.1.0/stockout_radar-2.1.0-py3-none-any.whl", "stockout-context"]
     }
   }
 }
