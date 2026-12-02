@@ -1,0 +1,95 @@
+# Stockout Radar bundle of the jobs repo. It keeps the platform's bundle name, so a deploy from here
+# updates the same jobs in each workspace target. The workspace host comes from the CLI profile
+# (DATABRICKS_CONFIG_PROFILE), never from this file.
+bundle:
+  name: stockout_radar
+
+include:
+  - resources/*.yml
+  - resources/jobs/*.yml
+
+# Upload what the jobs read at run time: the SQL files and notebooks they run, and `settings.yml` and
+# `contract.json`, which the wheel tasks `dq_checks` and `context_graph` read through `--jobs-dir`.
+# The platform wheel is not built here: the generated jobs install the release wheel pinned in
+# platform.yml. The job folders also hold docs and Python, which stay local.
+sync:
+  paths:
+    - jobs
+  exclude:
+    - "**/*.py"
+    - "**/tests/**"
+    - "**/*.md"
+
+variables:
+  platform_version:
+    description: Platform release the jobs install; set by CI from the pinned platform version
+  env:
+    description: dev, staging or prod; set by the target
+  catalog:
+    description: Unity Catalog catalog of the target; set by the target
+  warehouse_id:
+    description: SQL warehouse for the job's SQL tasks
+    lookup:
+      warehouse: "Serverless Starter Warehouse"
+  run_as_application_id:
+    description: Application ID of the service principal that runs the job in staging and prod
+    default: ""
+  app_application_id:
+    description: Application ID of sp_stockout_radar_app, which may run the prod job
+    default: ""
+  notification_email:
+    description: Receives the job failure email (TF_VAR_alert_email locally, ALERT_EMAIL in CI)
+  schedule_pause_status:
+    description: PAUSED or UNPAUSED for the schedules and table triggers of the jobs/ folders; set UNPAUSED by the prod target
+    default: PAUSED
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      env: dev
+      catalog: dev_supply_chain
+    permissions:
+      - user_name: ${workspace.current_user.userName}
+        level: CAN_MANAGE
+      - group_name: supply_chain_engineers
+        level: CAN_MANAGE
+
+  staging:
+    mode: production
+    workspace:
+      # The service principal's own folder: only it and admins can change what the job runs.
+      # /Workspace/Shared would give every workspace user CAN_MANAGE on the job's files.
+      root_path: /Workspace/Users/${var.run_as_application_id}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      env: staging
+      catalog: staging_supply_chain
+    run_as:
+      service_principal_name: ${var.run_as_application_id}
+    permissions:
+      - group_name: supply_chain_engineers
+        level: CAN_VIEW
+
+  prod:
+    mode: production
+    workspace:
+      # The service principal's own folder: only it and admins can change what the job runs.
+      # /Workspace/Shared would give every workspace user CAN_MANAGE on the job's files.
+      root_path: /Workspace/Users/${var.run_as_application_id}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      env: prod
+      catalog: prod_supply_chain
+      schedule_pause_status: UNPAUSED
+    run_as:
+      service_principal_name: ${var.run_as_application_id}
+    permissions:
+      - group_name: supply_chain_engineers
+        level: CAN_VIEW
+    resources:
+      jobs:
+        stockout_radar_pipeline:
+          permissions:
+            # Bundle-level permissions have no CAN_MANAGE_RUN; the app only needs to run the job.
+            - service_principal_name: ${var.app_application_id}
+              level: CAN_MANAGE_RUN
