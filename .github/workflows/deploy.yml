@@ -1,0 +1,19 @@
+name: deploy
+
+# A merge to main deploys staging: Terraform project stack, the bundle, the pipeline run and the
+# context graph. Secrets and the pinned platform are described in the platform's jobs-deploy.yml.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-deploy.yml@platform-v2.0.1
+    with:
+      platform_version: 2.0.1
+    secrets: inherit

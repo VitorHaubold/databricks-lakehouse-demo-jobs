@@ -1,0 +1,25 @@
+name: release
+
+# A v* tag on main that passed staging deploys prod, after Vitor approves the prod environment.
+# Run it by hand with an older tag to roll back.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to deploy to prod (an older tag rolls back)
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+jobs:
+  release:
+    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-release.yml@platform-v2.0.1
+    with:
+      platform_version: 2.0.1
+      tag: ${{ inputs.tag }}
+    secrets: inherit
