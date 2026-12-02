@@ -23,9 +23,15 @@ uv run pytest tests -m "not spark"     # add -m spark for the local Spark tests 
 ## Agents
 
 Claude Code, Cursor and VS Code read `.mcp.json`, `.cursor/mcp.json` or `.vscode/mcp.json`, which
-start the platform's `stockout-context` server from the pinned wheel (needs `uv`). Its first tool,
-`start_here`, lists the rules, the table graph and the other tools (`validate`, `scaffold_job`, ...).
-Tools that read the workspace need a Databricks login (`DATABRICKS_CONFIG_PROFILE`).
+start the platform's `stockout-context` bridge from the pinned wheel (needs `uv` and a Databricks CLI
+login, `DATABRICKS_CONFIG_PROFILE`). The bridge connects the agent to the context App in staging
+(`https://mcp-stockout-context-7474646993089421.aws.databricksapps.com`), which logs every tool call (who, which tool, which rules failed; never the arguments) to
+`ops.context_calls`. The first tool, `start_here`, lists the rules, the table graph and the other tools
+(`validate`, `scaffold_job`, ...).
+
+The App knows what is on `main`. To also see a job you have not merged yet (`lineage`, `job_info` of
+your working copy), drop `--bridge <url>` from your local copy of the config: the server then runs on
+your laptop, reads staging as you, and merges your `jobs/` folder over it. That mode is not logged.
 
 ## How it deploys
 
