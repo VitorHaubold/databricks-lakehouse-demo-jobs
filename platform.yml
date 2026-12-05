@@ -1,1 +1,6 @@
-version: 2.1.0
+version: 3.0.0
+domain: sample_retail
+project: sample_stockout
+warehouse_groups:
+  engineers: CAN_USE
+  analysts: CAN_USE

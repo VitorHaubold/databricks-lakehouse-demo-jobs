@@ -1,2 +1,2 @@
 description: "M5 files as uploaded: wide backfill, weekly feed, calendar and prices"
-landing_volume: true
+kind: source
