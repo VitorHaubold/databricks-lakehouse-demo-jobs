@@ -335,6 +335,31 @@ wheels = [
 ]
 
 [[package]]
+name = "lakehouse-platform"
+version = "3.0.0"
+source = { url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.0/lakehouse_platform-3.0.0-py3-none-any.whl" }
+dependencies = [
+    { name = "pyyaml" },
+]
+wheels = [
+    { url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.0/lakehouse_platform-3.0.0-py3-none-any.whl", hash = "sha256:8329f38e2be18015e1be47c17169f1b3e4b8bf0f88078a70b3bbeff891a51935" },
+]
+
+[package.optional-dependencies]
+context = [
+    { name = "databricks-sdk" },
+    { name = "mcp" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "databricks-sdk", marker = "extra == 'context'", specifier = ">=0.171.0" },
+    { name = "mcp", marker = "extra == 'context'", specifier = ">=2,<3" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
+]
+provides-extras = ["context"]
+
+[[package]]
 name = "mcp"
 version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -770,31 +795,6 @@ wheels = [
 ]
 
 [[package]]
-name = "stockout-radar"
-version = "2.1.0"
-source = { url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v2.1.0/stockout_radar-2.1.0-py3-none-any.whl" }
-dependencies = [
-    { name = "pyyaml" },
-]
-wheels = [
-    { url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v2.1.0/stockout_radar-2.1.0-py3-none-any.whl", hash = "sha256:ceb482aa541d4f7bc168e0ddea7952062570cfdd2f269ad6fbdabf5fe67e7479" },
-]
-
-[package.optional-dependencies]
-context = [
-    { name = "databricks-sdk" },
-    { name = "mcp" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "databricks-sdk", marker = "extra == 'context'", specifier = ">=0.171.0" },
-    { name = "mcp", marker = "extra == 'context'", specifier = ">=2,<3" },
-    { name = "pyyaml", specifier = ">=6.0.4" },
-]
-provides-extras = ["context"]
-
-[[package]]
 name = "stockout-radar-jobs"
 version = "0.0.0"
 source = { virtual = "." }
@@ -802,6 +802,7 @@ source = { virtual = "." }
 [package.dev-dependencies]
 dev = [
     { name = "delta-spark" },
+    { name = "lakehouse-platform", extra = ["context"] },
     { name = "numpy" },
     { name = "pandas" },
     { name = "pyarrow" },
@@ -810,7 +811,6 @@ dev = [
     { name = "pyyaml" },
     { name = "requests" },
     { name = "ruff" },
-    { name = "stockout-radar", extra = ["context"] },
 ]
 
 [package.metadata]
@@ -818,6 +818,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "delta-spark", specifier = "==4.4.1" },
+    { name = "lakehouse-platform", extras = ["context"], url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.0/lakehouse_platform-3.0.0-py3-none-any.whl" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pandas", specifier = ">=2.1" },
     { name = "pyarrow", specifier = ">=26.0.1" },
@@ -826,7 +827,6 @@ dev = [
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "requests", specifier = ">=2.31" },
     { name = "ruff", specifier = ">=0.17.6" },
-    { name = "stockout-radar", extras = ["context"], url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v2.1.0/stockout_radar-2.1.0-py3-none-any.whl" },
 ]
 
 [[package]]
