@@ -1,7 +1,7 @@
 [project]
-name = "stockout-radar-jobs"
+name = "sample-stockout-jobs"
 version = "0.0.0"
-description = "Jobs of the Stockout Radar lakehouse: notebooks, SQL steps and their tests."
+description = "The sample domain (sample_retail) of the lakehouse platform: job notebooks, SQL steps and their tests."
 requires-python = ">=3.12,<3.13"
 
 # Not a package: the repo holds job folders and tests. The platform comes from its release wheel;
