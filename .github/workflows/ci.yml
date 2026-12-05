@@ -1,8 +1,9 @@
 name: ci
 
-# Validates the job folders, checks resources/ is current and runs the Spark tests, all in the
-# platform's reusable workflow. The pinned platform version appears here, in platform.yml, in the
-# MCP configs and in pyproject.toml; tests/test_platform_pin.py fails when they disagree.
+# Validates the job folders, checks resources/ is current, checks the bundle against the platform's
+# allow-list and runs the Spark tests, all in the platform's reusable workflow. The pinned platform
+# version appears here, in platform.yml, in the MCP configs and in pyproject.toml;
+# tests/test_platform_pin.py fails when they disagree.
 on:
   pull_request:
   push:
@@ -15,6 +16,6 @@ permissions:
 
 jobs:
   ci:
-    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-ci.yml@platform-v2.1.0
+    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-ci.yml@platform-v3.0.0
     with:
-      platform_version: 2.1.0
+      platform_ref: platform-v3.0.0

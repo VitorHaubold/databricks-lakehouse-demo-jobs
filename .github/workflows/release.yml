@@ -1,25 +1,23 @@
 name: release
 
-# A v* tag on main that passed staging deploys prod, after Vitor approves the prod environment.
-# Run it by hand with an older tag to roll back.
+# A v* tag on a commit that passed staging asks the platform repo to deploy prod
+# (domain-release.yml, which waits for the prod environment's approval there). Roll back by
+# running the platform's domain-release.yml by hand with an older tag.
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Release tag to deploy to prod (an older tag rolls back)
-        required: true
 
-permissions:
-  contents: read
-  actions: read
-  id-token: write
+permissions: {}
 
 jobs:
-  release:
-    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-release.yml@platform-v2.1.0
-    with:
-      platform_version: 2.1.0
-      tag: ${{ inputs.tag }}
-    secrets: inherit
+  dispatch:
+    runs-on: ubuntu-latest
+    environment: dispatch
+    timeout-minutes: 5
+    steps:
+      - name: Ask the platform to deploy prod
+        env:
+          GH_TOKEN: ${{ secrets.PLATFORM_DISPATCH_TOKEN }}
+        run: |
+          gh workflow run domain-release.yml -R VitorHaubold/databricks-lakehouse-demo \
+            -f repo="$GITHUB_REPOSITORY" -f tag="$GITHUB_REF_NAME"

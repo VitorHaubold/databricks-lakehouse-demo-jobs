@@ -1,19 +1,24 @@
 name: deploy
 
-# A merge to main deploys staging: Terraform project stack, the bundle, the pipeline run and the
-# context graph. Secrets and the pinned platform are described in the platform's jobs-deploy.yml.
+# A merge to main asks the platform repo to deploy staging (domain-deploy.yml: the bundle, the
+# pipeline run, the context graph). This repo holds no Databricks secret; the only secret is the
+# token that may dispatch that one workflow, kept in the `dispatch` environment.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  id-token: write
+permissions: {}
 
 jobs:
-  deploy:
-    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-deploy.yml@platform-v2.1.0
-    with:
-      platform_version: 2.1.0
-    secrets: inherit
+  dispatch:
+    runs-on: ubuntu-latest
+    environment: dispatch
+    timeout-minutes: 5
+    steps:
+      - name: Ask the platform to deploy staging
+        env:
+          GH_TOKEN: ${{ secrets.PLATFORM_DISPATCH_TOKEN }}
+        run: |
+          gh workflow run domain-deploy.yml -R VitorHaubold/databricks-lakehouse-demo \
+            -f repo="$GITHUB_REPOSITORY" -f sha="$GITHUB_SHA"

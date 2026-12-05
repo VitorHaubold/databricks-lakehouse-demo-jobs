@@ -1,14 +1,10 @@
-"""One platform version everywhere: platform.yml, the workflow refs, the MCP configs, pyproject."""
+"""One platform version everywhere: platform.yml, the ci ref, the MCP configs, pyproject."""
 
 import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-WORKFLOWS = (
-    ".github/workflows/ci.yml",
-    ".github/workflows/deploy.yml",
-    ".github/workflows/release.yml",
-)
+WORKFLOWS = (".github/workflows/ci.yml",)
 WHEEL_FILES = (
     ".mcp.json",
     ".cursor/mcp.json",
@@ -16,7 +12,7 @@ WHEEL_FILES = (
     "pyproject.toml",
     "jobs/_generate.ipynb",
 )
-WHEEL = re.compile(r"platform-v(\d+\.\d+\.\d+)/stockout_radar-(\d+\.\d+\.\d+)-py3")
+WHEEL = re.compile(r"platform-v(\d+\.\d+\.\d+)/lakehouse_platform-(\d+\.\d+\.\d+)-py3")
 
 
 def _versions() -> dict[str, set[str]]:
@@ -26,7 +22,7 @@ def _versions() -> dict[str, set[str]]:
         text = (REPO / name).read_text()
         found[name] = set(
             re.findall(r"@platform-v(\d+\.\d+\.\d+)", text)
-            + re.findall(r"platform_version: (\d+\.\d+\.\d+)", text)
+            + re.findall(r"platform_ref: platform-v(\d+\.\d+\.\d+)", text)
         )
     for name in WHEEL_FILES:
         found[name] = {v for pair in WHEEL.findall((REPO / name).read_text()) for v in pair}
