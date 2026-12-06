@@ -1,6 +1,4 @@
-USE IDENTIFIER(:catalog || '.stockout_risk');
-
-CREATE TABLE IF NOT EXISTS fact_inventory_daily (
+CREATE TABLE IF NOT EXISTS IDENTIFIER(:gold || '.fact_inventory_daily') (
     date_key INT COMMENT 'Simulated day as yyyymmdd; joins to dim_date',
     store_id STRING COMMENT 'M5 store id; joins to dim_store',
     item_id STRING COMMENT 'M5 item id; joins to dim_item',
@@ -12,7 +10,7 @@ CREATE TABLE IF NOT EXISTS fact_inventory_daily (
 CLUSTER BY (store_id, item_id)
 COMMENT 'SIMULATED daily inventory per store and item from an (s, S) policy; not real data';
 
-INSERT OVERWRITE fact_inventory_daily
+INSERT OVERWRITE IDENTIFIER(:gold || '.fact_inventory_daily')
 SELECT
     CAST(date_format(inventory_date, 'yyyyMMdd') AS INT) AS date_key,
     store_id,
@@ -21,4 +19,4 @@ SELECT
     received_units,
     lost_sales_units,
     data_source
-FROM silver.sim_inventory_daily;
+FROM IDENTIFIER(:silver || '.sim_inventory_daily');

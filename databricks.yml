@@ -1,8 +1,8 @@
-# Stockout Radar bundle of the jobs repo. It keeps the platform's bundle name, so a deploy from here
-# updates the same jobs in each workspace target. The workspace host comes from the CLI profile
-# (DATABRICKS_CONFIG_PROFILE), never from this file.
+# Bundle of the sample domain (sample_retail / sample_stockout). The workspace host comes from the CLI
+# profile (DATABRICKS_CONFIG_PROFILE), never from this file. Deploys of staging and prod run in the
+# platform repo (domain-deploy.yml, domain-release.yml), which checks this file with bundle_guard.py.
 bundle:
-  name: stockout_radar
+  name: sample_stockout
 
 include:
   - resources/*.yml
@@ -25,8 +25,9 @@ variables:
     description: Platform release the jobs install; set by CI from the pinned platform version
   env:
     description: dev, staging or prod; set by the target
-  catalog:
-    description: Unity Catalog catalog of the target; set by the target
+  domain:
+    description: Domain name; names the silver, gold and ops schemas
+    default: sample_retail
   warehouse_id:
     description: SQL warehouse for the job's SQL tasks
     lookup:
@@ -35,7 +36,7 @@ variables:
     description: Application ID of the service principal that runs the job in staging and prod
     default: ""
   app_application_id:
-    description: Application ID of sp_stockout_radar_app, which may run the prod job
+    description: Application ID of the consumer app's service principal (the sample domain has no app)
     default: ""
   notification_email:
     description: Receives the job failure email (TF_VAR_alert_email locally, ALERT_EMAIL in CI)
@@ -49,11 +50,10 @@ targets:
     default: true
     variables:
       env: dev
-      catalog: dev_supply_chain
     permissions:
       - user_name: ${workspace.current_user.userName}
         level: CAN_MANAGE
-      - group_name: supply_chain_engineers
+      - group_name: sample_retail_engineers
         level: CAN_MANAGE
 
   staging:
@@ -64,11 +64,10 @@ targets:
       root_path: /Workspace/Users/${var.run_as_application_id}/.bundle/${bundle.name}/${bundle.target}
     variables:
       env: staging
-      catalog: staging_supply_chain
     run_as:
       service_principal_name: ${var.run_as_application_id}
     permissions:
-      - group_name: supply_chain_engineers
+      - group_name: sample_retail_engineers
         level: CAN_VIEW
 
   prod:
@@ -79,17 +78,9 @@ targets:
       root_path: /Workspace/Users/${var.run_as_application_id}/.bundle/${bundle.name}/${bundle.target}
     variables:
       env: prod
-      catalog: prod_supply_chain
       schedule_pause_status: UNPAUSED
     run_as:
       service_principal_name: ${var.run_as_application_id}
     permissions:
-      - group_name: supply_chain_engineers
+      - group_name: sample_retail_engineers
         level: CAN_VIEW
-    resources:
-      jobs:
-        stockout_radar_pipeline:
-          permissions:
-            # Bundle-level permissions have no CAN_MANAGE_RUN; the app only needs to run the job.
-            - service_principal_name: ${var.app_application_id}
-              level: CAN_MANAGE_RUN

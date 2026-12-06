@@ -1,5 +1,5 @@
 {
-  "stockout_risk.vw_stockout_risk_latest": {
+  "gold.stockout_risk.vw_stockout_risk_latest": {
     "as_of_date": "date",
     "store_id": "string",
     "state_id": "string",

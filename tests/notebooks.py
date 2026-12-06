@@ -1,11 +1,13 @@
 """Run a job notebook locally, cell by cell, with a stub `dbutils` (widgets, secrets, exit).
 
 Used by the Spark tests of every source and mart that has notebooks:
-`run_notebook(spark, path, secrets={"kaggle_api_token": "fake"}, catalog=names.catalog)`.
+`run_notebook(spark, path, secrets={"kaggle_api_token": "fake"}, **names.widgets("m5"))`.
 """
 
 import json
 from pathlib import Path
+
+from lakehouse.config import Names
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -60,7 +62,28 @@ def run_notebook(
     """
     path = REPO / path
     cells = [c for c in json.loads(path.read_text())["cells"] if c["cell_type"] == "code"]
+    # Widget values and Names.checkpoint build `/Volumes/...` at runtime, so the source
+    # itself has nothing to rewrite. Point both at the local stand-in for the volume.
+    if volumes_root is not None:
+        prefix = f"{volumes_root}/"
+
+        def _local(value: str) -> str:
+            return value.replace("/Volumes/", prefix)
+
+        widgets = {
+            key: _local(value) if value.startswith("/Volumes/") else value
+            for key, value in widgets.items()
+        }
     scope = {"spark": spark, "dbutils": _Dbutils(dict(secrets or {}), dict(widgets))}
+    original = Names.checkpoint
+
+    def checkpoint(self, stream: str) -> str:
+        path = original(self, stream)
+        if volumes_root is None:
+            return path
+        return path.replace("/Volumes/", f"{volumes_root}/")
+
+    Names.checkpoint = checkpoint
     try:
         for cell in cells[:code_cells]:
             code = "".join(cell["source"])
@@ -69,4 +92,6 @@ def run_notebook(
             exec(compile(code, f"{path.name}[{cell['id']}]", "exec"), scope)
     except _NotebookExit:
         pass  # `dbutils.notebook.exit(...)`: the rest of the notebook is skipped
+    finally:
+        Names.checkpoint = original
     return scope

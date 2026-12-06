@@ -1,6 +1,4 @@
-USE IDENTIFIER(:catalog || '.stockout_risk');
-
-CREATE TABLE IF NOT EXISTS fact_stockout_risk (
+CREATE TABLE IF NOT EXISTS IDENTIFIER(:gold || '.fact_stockout_risk') (
     as_of_date_key INT COMMENT 'Last sales day the risk is computed from, as yyyymmdd; joins to dim_date',
     store_id STRING COMMENT 'M5 store id; joins to dim_store',
     item_id STRING COMMENT 'M5 item id; joins to dim_item',
@@ -18,7 +16,7 @@ CREATE TABLE IF NOT EXISTS fact_stockout_risk (
 CLUSTER BY (store_id, item_id)
 COMMENT 'SIMULATED 7-day stockout risk per store and item with its main reason; one snapshot per as-of day';
 
-MERGE INTO fact_stockout_risk AS t
+MERGE INTO IDENTIFIER(:gold || '.fact_stockout_risk') AS t
 USING (
     WITH params AS (
         SELECT
@@ -27,7 +25,7 @@ USING (
         FROM (
             SELECT COALESCE(
                 TRY_CAST(NULLIF(:as_of_date, '') AS DATE),
-                (SELECT max(sales_date) FROM silver.sales_daily)
+                (SELECT max(sales_date) FROM IDENTIFIER(:silver || '.sales_daily'))
             ) AS as_of
         )
     ),
@@ -37,7 +35,7 @@ USING (
             f.item_id,
             sum(f.forecast_units) AS mu,
             max(f.forecast_std) * sqrt(7) AS sigma
-        FROM fact_demand_forecast AS f
+        FROM IDENTIFIER(:gold || '.fact_demand_forecast') AS f
         JOIN params AS p ON f.as_of_date_key = p.as_of_date_key
         GROUP BY f.store_id, f.item_id
     ),
@@ -47,7 +45,7 @@ USING (
             s.item_id,
             sum(IF(s.sales_date > date_sub(p.as_of, 7), s.units_sold, 0)) AS units_7d,
             sum(IF(s.sales_date <= date_sub(p.as_of, 7), s.units_sold, 0)) / 28 AS mean_prev_28
-        FROM silver.sales_daily AS s
+        FROM IDENTIFIER(:silver || '.sales_daily') AS s
         CROSS JOIN params AS p
         WHERE s.sales_date BETWEEN date_sub(p.as_of, 34) AND p.as_of
         GROUP BY s.store_id, s.item_id
@@ -59,7 +57,7 @@ USING (
             max(o.expected_arrival_date <= p.as_of) AS has_overdue,
             sum(IF(o.expected_arrival_date > p.as_of
                 AND o.expected_arrival_date <= date_add(p.as_of, 7), o.qty_ordered, 0)) AS inbound
-        FROM silver.sim_purchase_orders AS o
+        FROM IDENTIFIER(:silver || '.sim_purchase_orders') AS o
         CROSS JOIN params AS p
         WHERE o.order_date <= p.as_of AND p.as_of < o.actual_arrival_date
         GROUP BY o.store_id, o.item_id
@@ -79,7 +77,7 @@ USING (
             COALESCE(s.mean_prev_28, 0) AS mean_prev_28
         FROM forecast AS f
         CROSS JOIN params AS p
-        LEFT JOIN silver.sim_inventory_daily AS i
+        LEFT JOIN IDENTIFIER(:silver || '.sim_inventory_daily') AS i
             ON i.store_id = f.store_id AND i.item_id = f.item_id AND i.inventory_date = p.as_of
         LEFT JOIN orders AS o ON o.store_id = f.store_id AND o.item_id = f.item_id
         LEFT JOIN sales AS s ON s.store_id = f.store_id AND s.item_id = f.item_id

@@ -1,6 +1,4 @@
-USE IDENTIFIER(:catalog || '.conformed');
-
-CREATE TABLE IF NOT EXISTS dim_store (
+CREATE TABLE IF NOT EXISTS IDENTIFIER(:conformed || '.dim_store') (
     store_id STRING COMMENT 'M5 store id, for example CA_1',
     state_id STRING COMMENT 'State of the store (CA, TX or WI)',
     state_name STRING COMMENT 'State name, for example California',
@@ -8,7 +6,7 @@ CREATE TABLE IF NOT EXISTS dim_store (
 ) USING DELTA
 COMMENT 'Store dimension: one row per store with its state and weather location';
 
-INSERT OVERWRITE dim_store
+INSERT OVERWRITE IDENTIFIER(:conformed || '.dim_store')
 SELECT
     store_id,
     state_id,
@@ -18,4 +16,4 @@ SELECT
         WHEN 'WI' THEN 'Wisconsin'
     END AS state_name,
     weather_location_id
-FROM silver.stores;
+FROM IDENTIFIER(:silver || '.stores');

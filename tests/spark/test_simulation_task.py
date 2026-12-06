@@ -6,6 +6,7 @@ import pytest
 from pipeline_parts import ensure_all_silver_tables, run_mart
 from pyspark.sql import functions as F
 
+from lakehouse.config import Names
 from lakehouse.quality import ensure_ops_tables
 
 pytestmark = pytest.mark.spark
@@ -23,7 +24,7 @@ def empty_tables(spark, names):
     for table in ("quarantine", "dq_results", "reconciliation", "pipeline_runs"):
         spark.sql(f"DROP TABLE IF EXISTS {names.table('ops', table)}")
     ensure_all_silver_tables(spark, names)
-    ensure_ops_tables(spark, names)
+    ensure_ops_tables(spark, Names(names.ops))
 
 
 def _day(offset):

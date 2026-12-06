@@ -26,7 +26,8 @@ def risk(spark, names):
     tables = [names.table("stockout_risk", t) for t in risk_tables]
     for table in tables:
         spark.sql(f"DROP TABLE IF EXISTS {table}")
-    spark.createDataFrame(RISK_ROWS, RISK_COLUMNS).write.saveAsTable(tables[0])
+    spark.createDataFrame(RISK_ROWS, RISK_COLUMNS).createOrReplaceTempView("hand_made_risk")
+    spark.sql(f"CREATE OR REPLACE TABLE {tables[0]} USING DELTA AS SELECT * FROM hand_made_risk")
     yield tables[1]
     for table in tables:
         spark.sql(f"DROP TABLE IF EXISTS {table}")
@@ -46,7 +47,7 @@ def _summary(spark, table) -> dict[tuple, tuple]:
 
 
 def test_risk_store_summary_sums_items_per_store_level_and_reason(spark, names, risk):
-    run_notebook(spark, NOTEBOOK, catalog=names.catalog)
+    run_notebook(spark, NOTEBOOK, **names.widgets("stockout_risk"))
 
     assert _summary(spark, risk) == {
         (20160327, "CA_1", "high", "no_inbound"): (2, 22.0, 2, 0, "SIMULATED"),
@@ -58,9 +59,9 @@ def test_risk_store_summary_sums_items_per_store_level_and_reason(spark, names, 
 
 
 def test_risk_store_summary_rerun_gives_the_same_table(spark, names, risk):
-    run_notebook(spark, NOTEBOOK, catalog=names.catalog)
+    run_notebook(spark, NOTEBOOK, **names.widgets("stockout_risk"))
     first = _summary(spark, risk)
-    run_notebook(spark, NOTEBOOK, catalog=names.catalog)
+    run_notebook(spark, NOTEBOOK, **names.widgets("stockout_risk"))
 
     assert _summary(spark, risk) == first
     comment = spark.sql(f"DESCRIBE TABLE EXTENDED {risk}").filter("col_name = 'Comment'").first()

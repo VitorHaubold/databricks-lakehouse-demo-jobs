@@ -5,8 +5,10 @@ SELECT
     IF(w.precipitation_mm >= 1, 'rainy', 'dry') AS weather,
     count(DISTINCT s.date_key) AS days,
     round(avg(s.units_sold), 3) AS avg_units_per_series_day
+-- Both schemas are in the gold catalog: stockout_risk is this mart, sample_retail holds the
+-- conformed dimensions (the domain schema).
 FROM stockout_risk.fact_sales_daily AS s
-JOIN conformed.dim_store AS st
+JOIN sample_retail.dim_store AS st
     ON s.store_id = st.store_id
 JOIN stockout_risk.fact_weather_daily AS w
     ON s.date_key = w.date_key AND st.state_id = w.state_id

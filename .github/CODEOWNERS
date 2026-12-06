@@ -7,3 +7,8 @@
 
 # Jobs: every folder under jobs/. Team: the data engineers.
 /jobs/                  @VitorHaubold
+
+# What decides how and where the jobs deploy. Team: the platform team.
+/.github/               @VitorHaubold
+/platform.yml           @VitorHaubold
+/databricks.yml         @VitorHaubold

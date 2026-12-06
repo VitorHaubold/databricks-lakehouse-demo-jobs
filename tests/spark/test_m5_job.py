@@ -25,7 +25,7 @@ def fresh(spark, names):
 
 
 def _landing(volumes, names):
-    return volumes / names.catalog / "landing" / "m5"
+    return names.landing_dir(volumes, "m5")
 
 
 def _count(spark, names, schema, table):

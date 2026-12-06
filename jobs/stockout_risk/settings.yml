@@ -1,7 +1,9 @@
 description: "Stockout risk datamart: facts and the views consumers read"
+kind: mart
 run_after:
   - silver.sales_daily
   - silver.weather_daily
-  - silver.item_prices_weekly
+  - conformed.dim_date
   - conformed.dim_store
   - conformed.dim_item
+  - conformed.dim_item_price
