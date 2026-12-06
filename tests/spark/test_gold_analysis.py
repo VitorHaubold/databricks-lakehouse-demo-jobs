@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
-from pipeline_parts import ensure_all_silver_tables, gold_schema
+from pipeline_parts import ensure_all_silver_tables, gold_schema, run_mart
 
 pytestmark = pytest.mark.spark
 
@@ -14,6 +14,7 @@ GOLD = (
     "dim_date",
     "dim_store",
     "dim_item",
+    "dim_item_price",
     "fact_sales_daily",
     "fact_weather_daily",
     "fact_demand_forecast",
@@ -25,11 +26,11 @@ GOLD_FILES = [
     "01_dim_date.sql",
     "02_dim_store.sql",
     "03_dim_item.sql",
+    "05_dim_item_price.sql",
     "02_fact_sales_daily.sql",
     "03_fact_weather_daily.sql",
     "05_fact_demand_forecast.sql",
     "06_fact_stockout_risk.sql",
-    "07_vw_stockout_risk_latest.sql",
 ]
 
 
@@ -73,7 +74,9 @@ def gold_tables(spark, names, run_gold_sql, insert_silver):
         [("CA_1", "A", AS_OF, 5)],
     )
     run_gold_sql(GOLD_FILES, AS_OF.isoformat())
+    run_mart(spark, names, "07_vw_stockout_risk_latest")
     yield
+    spark.catalog.setCurrentCatalog("spark_catalog")
     spark.sql("USE spark_catalog.default")
     _drop_all(spark, names)
 
@@ -81,5 +84,7 @@ def gold_tables(spark, names, run_gold_sql, insert_silver):
 @pytest.mark.parametrize("file", FILES)
 def test_analysis_query_returns_rows(spark, file):
     text = (ANALYSIS / file).read_text()
+    # The examples use the gold catalog: the mart schema and the domain schema (conformed).
+    spark.catalog.setCurrentCatalog("dev_gold")
 
     assert spark.sql(text.strip().rstrip(";")).count() > 0

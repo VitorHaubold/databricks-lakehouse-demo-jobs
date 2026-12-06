@@ -62,7 +62,7 @@ def fresh(spark, names, monkeypatch):
 
 
 def _landing(volumes, names):
-    return volumes / names.catalog / "landing" / "open_meteo"
+    return names.landing_dir(volumes, "open_meteo")
 
 
 def _rows(spark, names, table):
@@ -255,7 +255,7 @@ def test_bad_payload_fails_and_keeps_earlier_files(spark, names, tmp_path, monke
 
 
 def test_the_declared_columns_are_the_ones_of_the_source_it_replaces():
-    assert list(DECLARED["bronze.open_meteo_daily"].items()) == [
+    assert list(DECLARED["bronze.open_meteo.open_meteo_daily"].items()) == [
         ("latitude", "double"),
         ("longitude", "double"),
         ("timezone", "string"),

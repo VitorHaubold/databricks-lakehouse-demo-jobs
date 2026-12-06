@@ -26,13 +26,13 @@ def gold_schema(table: str) -> str:
 def run_mart(spark, names, step: str, run_id: str = "run-1", **options):
     """Run a step of the `stockout_risk` job (`01_simulate_inventory`, `08_fact_stockout_risk_store`
     ...) on local Spark. `options` are `code_cells` and the widgets (`as_of_date`)."""
+    widgets = names.widgets("stockout_risk", run_id)
+    widgets.update({key: value for key, value in options.items() if key != "code_cells"})
     return run_notebook(
         spark,
         f"jobs/stockout_risk/{step}.ipynb",
-        catalog=names.catalog,
-        env="dev",
-        run_id=run_id,
-        **options,
+        code_cells=options.get("code_cells"),
+        **widgets,
     )
 
 
@@ -47,9 +47,7 @@ def run_weather(spark, names, step: str, volumes, run_id: str = "run-1", code_ce
         f"jobs/open_meteo/{step}.ipynb",
         volumes_root=volumes,
         code_cells=code_cells,
-        catalog=names.catalog,
-        env="dev",
-        run_id=run_id,
+        **names.widgets("open_meteo", run_id),
     )
 
 
@@ -63,10 +61,9 @@ def run_m5(spark, names, step: str, volumes, run_id: str = "run-1", **options):
         spark,
         f"jobs/m5/{step}.ipynb",
         volumes_root=volumes,
-        catalog=names.catalog,
-        env="dev",
-        run_id=run_id,
-        **options,
+        code_cells=options.get("code_cells"),
+        secrets=options.get("secrets"),
+        **names.widgets("m5", run_id),
     )
 
 
@@ -76,7 +73,7 @@ def land_m5(synthetic_root, volumes, names, weeks=(1, 2, 3, 4)) -> None:
     The backfill, calendar and prices are always copied; of the weekly feed only the given weeks,
     as if `make replay` had released them into `sales_feed`.
     """
-    landing = volumes / names.catalog / "landing" / "m5"
+    landing = names.landing_dir(volumes, "m5")
     shutil.copytree(
         synthetic_root / "m5",
         landing,
@@ -94,9 +91,10 @@ def land_m5(synthetic_root, volumes, names, weeks=(1, 2, 3, 4)) -> None:
 def land_weather(synthetic_root, volumes, names) -> None:
     """Copy the synthetic weather files into the landing volume of the `open_meteo` job."""
     shutil.copytree(
-        synthetic_root / "open_meteo", volumes / names.catalog / "landing" / "open_meteo",
+        synthetic_root / "open_meteo",
+        names.landing_dir(volumes, "open_meteo"),
         dirs_exist_ok=True,
-    )  # fmt: skip
+    )
 
 
 def ensure_all_silver_tables(spark, names) -> None:

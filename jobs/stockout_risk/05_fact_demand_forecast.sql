@@ -1,6 +1,4 @@
-USE IDENTIFIER(:catalog || '.stockout_risk');
-
-CREATE TABLE IF NOT EXISTS fact_demand_forecast (
+CREATE TABLE IF NOT EXISTS IDENTIFIER(:gold || '.fact_demand_forecast') (
     as_of_date_key INT COMMENT 'Last sales day the forecast is made from, as yyyymmdd; joins to dim_date',
     forecast_date_key INT COMMENT 'Forecast day as yyyymmdd, 1 to 7 days after the as-of day; joins to dim_date',
     store_id STRING COMMENT 'M5 store id; joins to dim_store',
@@ -11,17 +9,17 @@ CREATE TABLE IF NOT EXISTS fact_demand_forecast (
 CLUSTER BY (store_id, item_id)
 COMMENT 'Daily demand forecast for the 7 days after each as-of day, per store and item; one snapshot per as-of day';
 
-MERGE INTO fact_demand_forecast AS t
+MERGE INTO IDENTIFIER(:gold || '.fact_demand_forecast') AS t
 USING (
     WITH params AS (
         SELECT COALESCE(
             TRY_CAST(NULLIF(:as_of_date, '') AS DATE),
-            (SELECT max(sales_date) FROM silver.sales_daily)
+            (SELECT max(sales_date) FROM IDENTIFIER(:silver || '.sales_daily'))
         ) AS as_of
     ),
     series AS (
         SELECT DISTINCT s.store_id, s.item_id
-        FROM silver.sales_daily AS s
+        FROM IDENTIFIER(:silver || '.sales_daily') AS s
         CROSS JOIN params AS p
         WHERE s.sales_date <= p.as_of
     ),
@@ -39,7 +37,7 @@ USING (
             COALESCE(s.units_sold, 0) AS units
         FROM series AS r
         CROSS JOIN days AS d
-        LEFT JOIN silver.sales_daily AS s
+        LEFT JOIN IDENTIFIER(:silver || '.sales_daily') AS s
             ON s.store_id = r.store_id AND s.item_id = r.item_id AND s.sales_date = d.sales_date
     ),
     level AS (

@@ -1,6 +1,4 @@
-USE IDENTIFIER(:catalog || '.conformed');
-
-CREATE TABLE IF NOT EXISTS dim_date (
+CREATE TABLE IF NOT EXISTS IDENTIFIER(:conformed || '.dim_date') (
     date_key INT COMMENT 'Day as a number yyyymmdd, for example 20160424',
     calendar_date DATE COMMENT 'Calendar day',
     day_name STRING COMMENT 'Weekday name, for example Sunday',
@@ -18,7 +16,7 @@ CREATE TABLE IF NOT EXISTS dim_date (
 ) USING DELTA
 COMMENT 'Date dimension: one row per calendar day with weekday, week, month, events and SNAP flags';
 
-INSERT OVERWRITE dim_date
+INSERT OVERWRITE IDENTIFIER(:conformed || '.dim_date')
 SELECT
     CAST(date_format(calendar_date, 'yyyyMMdd') AS INT) AS date_key,
     calendar_date,
@@ -34,4 +32,4 @@ SELECT
     is_snap_ca,
     is_snap_tx,
     is_snap_wi
-FROM silver.calendar_days;
+FROM IDENTIFIER(:silver || '.calendar_days');

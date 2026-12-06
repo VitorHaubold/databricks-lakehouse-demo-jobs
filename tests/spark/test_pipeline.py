@@ -9,6 +9,7 @@ from pipeline_parts import (
     run_weather,
 )
 
+from lakehouse.config import Names
 from lakehouse.quality import ensure_ops_tables
 
 pytestmark = pytest.mark.spark
@@ -49,7 +50,7 @@ def empty_tables(spark, names):
         spark.sql(f"DROP TABLE IF EXISTS {names.table('bronze', table)}")
     spark.sql(f"DROP TABLE IF EXISTS {names.table('bronze', 'open_meteo_daily')}")
     ensure_all_silver_tables(spark, names)
-    ensure_ops_tables(spark, names)
+    ensure_ops_tables(spark, Names(names.ops))
 
 
 def _run_all(spark, names, run_id, root, tmp_path):

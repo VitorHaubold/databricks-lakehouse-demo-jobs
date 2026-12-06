@@ -12,6 +12,7 @@ from pipeline_parts import (
     run_weather,
 )
 
+from lakehouse.config import Names
 from lakehouse.quality import ensure_ops_tables
 from lakehouse.tasks import main
 
@@ -21,14 +22,15 @@ GOLD_FILES = [
     "01_dim_date.sql",
     "02_dim_store.sql",
     "03_dim_item.sql",
+    "05_dim_item_price.sql",
     "02_fact_sales_daily.sql",
     "03_fact_weather_daily.sql",
     "04_fact_inventory_daily.sql",
     "05_fact_demand_forecast.sql",
     "06_fact_stockout_risk.sql",
-    "07_vw_stockout_risk_latest.sql",
+    "11_fact_item_demand_weekly.sql",
 ]
-VIEW = "stockout_risk.vw_stockout_risk_latest"
+VIEW = "gold.stockout_risk.vw_stockout_risk_latest"
 SALES_DAY = date(2016, 4, 24)
 DIM_ITEM = "item_id STRING, dept_id STRING, category_id STRING"
 
@@ -55,8 +57,9 @@ def pipeline_tables(spark, names, run_gold_sql, insert_silver, tmp_path, monkeyp
     for key in DECLARED:
         spark.sql(f"DROP TABLE IF EXISTS {names.table(*key.split('.'))}")
     ensure_all_silver_tables(spark, names)
-    ensure_ops_tables(spark, names)
+    ensure_ops_tables(spark, Names(names.ops))
     run_gold_sql(GOLD_FILES)
+    run_mart(spark, names, "07_vw_stockout_risk_latest")
     run_mart(spark, names, "08_fact_stockout_risk_store")
     insert_silver(
         "sales_daily",
@@ -75,14 +78,44 @@ def pipeline_tables(spark, names, run_gold_sql, insert_silver, tmp_path, monkeyp
 
 
 def _dq_checks():
-    return main(["--task", "dq_checks", "--env", "dev", "--catalog", "spark_catalog",
-                 "--run-id", "r1", "--jobs-dir", str(JOBS_DIR)])  # fmt: skip
+    return main(
+        [
+            "--task",
+            "dq_checks",
+            "--env",
+            "dev",
+            "--domain",
+            "sample_retail",
+            "--run-id",
+            "r1",
+            "--jobs-dir",
+            str(JOBS_DIR),
+        ]
+    )
 
 
 def _recreate_dim_item(spark, names, columns):
     table = names.table("conformed", "dim_item")
     spark.sql(f"DROP TABLE {table}")
     spark.sql(f"CREATE TABLE {table} ({columns}) USING DELTA")
+
+
+def test_dq_checks_passes_with_no_weekly_feed_and_no_sales(spark, names, run_gold_sql):
+    """A fresh environment has empty tables and no released weekly file. dq_checks still passes,
+    and the mart's own checks succeed because there is nothing to compare."""
+    spark.sql(f"DROP VIEW IF EXISTS {names.table(*VIEW.split('.'))}")
+    for key in DECLARED:
+        spark.sql(f"DROP TABLE IF EXISTS {names.table(*key.split('.'))}")
+    ensure_all_silver_tables(spark, names)
+    ensure_ops_tables(spark, Names(names.ops))
+    run_weather(spark, names, "01_ingest", None, code_cells=2)  # ops.ingest_watermarks
+    run_weather(spark, names, "02_bronze", None, code_cells=2)  # bronze.open_meteo_daily
+    run_gold_sql(GOLD_FILES)
+    run_mart(spark, names, "07_vw_stockout_risk_latest")
+    run_mart(spark, names, "08_fact_stockout_risk_store")
+    run_mart(spark, names, "09_gold_checks")
+
+    assert _dq_checks() == 0
 
 
 def test_dq_checks_passes_when_the_tables_match_what_the_code_declares(pipeline_tables):

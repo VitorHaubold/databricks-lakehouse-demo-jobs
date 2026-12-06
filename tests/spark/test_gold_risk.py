@@ -8,7 +8,7 @@ from datetime import date, datetime, timedelta
 from statistics import pstdev
 
 import pytest
-from pipeline_parts import ensure_all_silver_tables, gold_schema
+from pipeline_parts import ensure_all_silver_tables, gold_schema, run_mart
 
 pytestmark = pytest.mark.spark
 
@@ -258,15 +258,12 @@ def test_view_shows_latest_only(spark, names, run_gold_sql, insert_silver):
         "item_id STRING, dept_id STRING, category_id STRING",
         [("A", "FOODS_3", "FOODS"), ("B", "HOBBIES_1", "HOBBIES")],
     )
-    views = [
-        "02_dim_store.sql",
-        "03_dim_item.sql",
-        *FORECAST_AND_RISK,
-        "07_vw_stockout_risk_latest.sql",
-    ]
+    views = ["02_dim_store.sql", "03_dim_item.sql", *FORECAST_AND_RISK]
 
     run_gold_sql(views)  # '' means the latest sales date, AS_OF
+    run_mart(spark, names, "07_vw_stockout_risk_latest")
     run_gold_sql(views, (AS_OF - timedelta(7)).isoformat())  # an older snapshot, written later
+    run_mart(spark, names, "07_vw_stockout_risk_latest")
 
     rows = _rows(spark, names, "vw_stockout_risk_latest")
     assert {r["as_of_date"] for r in rows} == {AS_OF}

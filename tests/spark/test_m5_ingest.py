@@ -56,7 +56,7 @@ def fresh(spark, names):
 
 
 def _landing(volumes, names):
-    return volumes / names.catalog / "landing" / "m5"
+    return names.landing_dir(volumes, "m5")
 
 
 @pytest.fixture
@@ -134,5 +134,5 @@ def test_a_refused_token_names_the_secret_and_never_the_token(
     with pytest.raises(RuntimeError, match="kaggle_api_token") as failure:
         _ingest(spark, names, tmp_path)
 
-    assert "supply_chain_dev" in str(failure.value) and TOKEN not in str(failure.value)
+    assert "sample_retail_dev" in str(failure.value) and TOKEN not in str(failure.value)
     assert not list(_landing(tmp_path, names).rglob("*.csv"))

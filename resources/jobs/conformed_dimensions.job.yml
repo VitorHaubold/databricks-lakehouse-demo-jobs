@@ -3,12 +3,12 @@ resources:
   jobs:
     conformed_dimensions:
       name: conformed_dimensions
-      description: "Conformed dimensions shared by the marts: date, store and item"
+      description: "Conformed dimensions shared by the marts: date, store, item and the price history"
       max_concurrent_runs: 1
       trigger:
         pause_status: ${var.schedule_pause_status}
         table_update:
-          table_names: ["${var.env}_silver.${var.domain}.calendar_days", "${var.env}_silver.${var.domain}.items", "${var.env}_silver.${var.domain}.stores"]
+          table_names: ["${var.env}_silver.${var.domain}.calendar_days", "${var.env}_silver.${var.domain}.items", "${var.env}_silver.${var.domain}.stores", "${var.env}_silver.${var.domain}.item_prices_weekly"]
           condition: ANY_UPDATED
       parameters:
         - name: as_of_date
@@ -86,6 +86,22 @@ resources:
           sql_task:
             file:
               path: ../../jobs/conformed_dimensions/04_tags.sql
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              as_of_date: "{{job.parameters.as_of_date}}"
+              env: "{{job.parameters.env}}"
+              domain: "{{job.parameters.domain}}"
+              silver: "{{job.parameters.silver}}"
+              conformed: "{{job.parameters.conformed}}"
+              ops: "{{job.parameters.ops}}"
+        - task_key: dim_item_price
+          depends_on:
+            - task_key: tags
+          timeout_seconds: 900
+          max_retries: 1
+          sql_task:
+            file:
+              path: ../../jobs/conformed_dimensions/05_dim_item_price.sql
             warehouse_id: ${var.warehouse_id}
             parameters:
               as_of_date: "{{job.parameters.as_of_date}}"

@@ -1,6 +1,7 @@
-description: "Conformed dimensions shared by the marts: date, store and item"
+description: "Conformed dimensions shared by the marts: date, store, item and the price history"
 kind: conformed
 run_after:
   - silver.calendar_days
   - silver.items
   - silver.stores
+  - silver.item_prices_weekly

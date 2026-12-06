@@ -19,6 +19,7 @@ GOLD = (
     "dim_date",
     "dim_store",
     "dim_item",
+    "dim_item_price",
     "fact_sales_daily",
     "fact_weather_daily",
     "fact_inventory_daily",
@@ -57,10 +58,11 @@ def _fill_silver(insert):
     )
     insert(
         "item_prices_weekly",
-        "store_id STRING, item_id STRING, wm_yr_wk INT, sell_price DECIMAL(10,2)",
+        "store_id STRING, item_id STRING, wm_yr_wk INT, week_start_date DATE, "
+        "sell_price DECIMAL(10,2)",
         [
-            ("CA_1", "A", 11613, Decimal("2.50")),
-            ("TX_1", "A", 11613, Decimal("9.99")),
+            ("CA_1", "A", 11613, SUNDAY, Decimal("2.50")),
+            ("TX_1", "A", 11613, SUNDAY, Decimal("9.99")),
         ],
     )
     insert(
@@ -133,10 +135,10 @@ def test_dim_store_state_names(spark, names, run_gold_sql, insert_silver):
     }
 
 
-def test_fact_sales_joins_weekly_price(spark, names, run_gold_sql, insert_silver):
+def test_fact_sales_joins_the_price_valid_on_the_day(spark, names, run_gold_sql, insert_silver):
     _fill_silver(insert_silver)
 
-    run_gold_sql(["02_fact_sales_daily.sql"])
+    run_gold_sql(["05_dim_item_price.sql", "02_fact_sales_daily.sql"])
 
     fact = spark.table(names.table("stockout_risk", "fact_sales_daily"))
 
@@ -146,7 +148,9 @@ def test_fact_sales_joins_weekly_price(spark, names, run_gold_sql, insert_silver
     priced = row("A", 20160424)
     assert priced["sell_price"] == Decimal("2.50")  # the CA_1 price, not the TX_1 one
     assert priced["revenue"] == Decimal("10.00")  # 4 units * 2.50
-    assert row("A", 20160430)["revenue"] is None  # week 11614 has no price
+    # The next week has no price row of its own. The version stays in effect until it changes.
+    assert row("A", 20160430)["sell_price"] == Decimal("2.50")
+    assert row("A", 20160430)["revenue"] == Decimal("7.50")  # 3 units * 2.50
     assert row("B", 20160424)["revenue"] is None  # item B has no price at all
     assert row("B", 20160424)["units_sold"] == 2
 
@@ -154,7 +158,12 @@ def test_fact_sales_joins_weekly_price(spark, names, run_gold_sql, insert_silver
 def test_fact_grains_unique(spark, names, run_gold_sql, insert_silver):
     _fill_silver(insert_silver)
 
-    files = ["02_fact_sales_daily.sql", "03_fact_weather_daily.sql", "04_fact_inventory_daily.sql"]
+    files = [
+        "05_dim_item_price.sql",
+        "02_fact_sales_daily.sql",
+        "03_fact_weather_daily.sql",
+        "04_fact_inventory_daily.sql",
+    ]
     run_gold_sql(files)
     run_gold_sql(files)  # a re-run replaces the rows, it does not append them
 

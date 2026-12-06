@@ -8,7 +8,7 @@ resources:
       trigger:
         pause_status: ${var.schedule_pause_status}
         table_update:
-          table_names: ["${var.env}_silver.${var.domain}.sales_daily", "${var.env}_silver.${var.domain}.weather_daily", "${var.env}_silver.${var.domain}.item_prices_weekly", "${var.env}_gold.${var.domain}.dim_store", "${var.env}_gold.${var.domain}.dim_item"]
+          table_names: ["${var.env}_silver.${var.domain}.sales_daily", "${var.env}_silver.${var.domain}.weather_daily", "${var.env}_gold.${var.domain}.dim_date", "${var.env}_gold.${var.domain}.dim_store", "${var.env}_gold.${var.domain}.dim_item", "${var.env}_gold.${var.domain}.dim_item_price"]
           condition: ANY_UPDATED
       parameters:
         - name: as_of_date
@@ -130,18 +130,9 @@ resources:
             - task_key: fact_stockout_risk
           timeout_seconds: 900
           max_retries: 1
-          sql_task:
-            file:
-              path: ../../jobs/stockout_risk/07_vw_stockout_risk_latest.sql
-            warehouse_id: ${var.warehouse_id}
-            parameters:
-              as_of_date: "{{job.parameters.as_of_date}}"
-              env: "{{job.parameters.env}}"
-              domain: "{{job.parameters.domain}}"
-              silver: "{{job.parameters.silver}}"
-              conformed: "{{job.parameters.conformed}}"
-              gold: "{{job.parameters.gold}}"
-              ops: "{{job.parameters.ops}}"
+          environment_key: default
+          notebook_task:
+            notebook_path: ../../jobs/stockout_risk/07_vw_stockout_risk_latest.ipynb
         - task_key: fact_stockout_risk_store
           depends_on:
             - task_key: vw_stockout_risk_latest
@@ -166,6 +157,23 @@ resources:
           sql_task:
             file:
               path: ../../jobs/stockout_risk/10_tags.sql
+            warehouse_id: ${var.warehouse_id}
+            parameters:
+              as_of_date: "{{job.parameters.as_of_date}}"
+              env: "{{job.parameters.env}}"
+              domain: "{{job.parameters.domain}}"
+              silver: "{{job.parameters.silver}}"
+              conformed: "{{job.parameters.conformed}}"
+              gold: "{{job.parameters.gold}}"
+              ops: "{{job.parameters.ops}}"
+        - task_key: fact_item_demand_weekly
+          depends_on:
+            - task_key: tags
+          timeout_seconds: 900
+          max_retries: 1
+          sql_task:
+            file:
+              path: ../../jobs/stockout_risk/11_fact_item_demand_weekly.sql
             warehouse_id: ${var.warehouse_id}
             parameters:
               as_of_date: "{{job.parameters.as_of_date}}"

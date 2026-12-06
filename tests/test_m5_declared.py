@@ -4,7 +4,7 @@ from pipeline_parts import DECLARED
 
 # The columns of the eight declared m5 tables when they belonged to `sources.m5`, in order.
 OLD_DECLARED = {
-    "bronze.m5_sales_feed": [
+    "bronze.m5.m5_sales_feed": [
         ("store_id", "string"),
         ("item_id", "string"),
         ("date", "string"),
@@ -14,7 +14,7 @@ OLD_DECLARED = {
         ("_ingest_ts", "timestamp"),
         ("_source_file", "string"),
     ],
-    "bronze.m5_calendar": [
+    "bronze.m5.m5_calendar": [
         ("date", "string"),
         ("wm_yr_wk", "string"),
         ("weekday", "string"),
@@ -33,7 +33,7 @@ OLD_DECLARED = {
         ("_ingest_ts", "timestamp"),
         ("_source_file", "string"),
     ],
-    "bronze.m5_sell_prices": [
+    "bronze.m5.m5_sell_prices": [
         ("store_id", "string"),
         ("item_id", "string"),
         ("wm_yr_wk", "string"),
@@ -91,4 +91,4 @@ def test_the_declared_columns_are_the_ones_of_the_source_it_replaces():
     for table, columns in OLD_DECLARED.items():
         assert list(DECLARED[table].items()) == columns, table
     # The 702-column table is written with saveAsTable and left undeclared on purpose.
-    assert "bronze.m5_sales_wide" not in DECLARED
+    assert "bronze.m5.m5_sales_wide" not in DECLARED

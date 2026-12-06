@@ -53,13 +53,63 @@ uv run pytest tests -m "not spark"     # add -m spark for the local Spark tests 
 
 ## SCD Type 2 price dimension
 
-_To be written: how `conformed_dimensions` keeps item prices as a slowly changing dimension (type 2),
-with `valid_from`, `valid_to` and `is_current`, and how a mart joins to the version valid on the sale date._
+`conformed.dim_item_price` (`jobs/conformed_dimensions/05_dim_item_price.sql`) keeps the weekly sell
+price as a type 2 dimension. One row is one version of a store and item: `effective_from` is the
+week the price changed, `effective_to` is the day the next version starts (exclusive; `9999-12-31`
+while it is still current) and `is_current` marks that open version.
+
+The step does not append the latest week. It rebuilds every version from the whole of
+`silver.item_prices_weekly`:
+
+1. Duplicate weeks collapse to one row (the higher price wins, so the result does not depend on
+   which copy arrived last).
+2. `LAG(sell_price)` over `(store, item)` ordered by `week_start_date` keeps a week only when its
+   price differs from the previous week. Those weeks are the change points.
+3. `LEAD(effective_from)` over the same order closes each version. The last one has no lead, so it
+   stays open.
+
+A `MERGE` then matches on `(store_id, item_id, effective_from)`. A version whose `row_hash` changed
+(usually because a late week moved its `effective_to`) is updated; a new change point is inserted;
+a version the rebuild no longer produces is deleted. Re-running the same silver matches every row
+and writes nothing.
+
+A week that arrives after later weeks is just another row of that history. `LAG`/`LEAD` place it
+between its neighbours, so the version before it is shortened and the late week becomes its own
+version when its price differs. It is not stuck on the end.
+
+`gold.stockout_risk.fact_sales_daily` joins the version that contains the sale date:
+`sales_date >= effective_from AND sales_date < effective_to`. A week with no price row is not a
+gap. The previous price stays in effect until the next change. A sale before the first version has
+a null price.
+
+This is a full read of the price history on every run. That is the right size here. At a larger
+volume the same shape would rebuild only the keys touched since a watermark. An empty silver table
+deletes every version, which is correct only when silver really is the full history.
 
 ## Window-function mart
 
-_To be written: how `stockout_risk` uses window functions (running sums, lag, rank over a partition)
-to build its demand forecast and risk score._
+`gold.stockout_risk.fact_item_demand_weekly` (`jobs/stockout_risk/11_fact_item_demand_weekly.sql`)
+is units per store, item and Walmart week. `dim_date` supplies the weeks. For each series the
+spine runs from its first sale week through its last, and a week with no sales is stored as 0.
+Without that fill, a `ROWS` frame would count observed weeks and silently skip a gap.
+
+- `units_4w_avg` is `AVG(units) OVER (... ORDER BY week_start ROWS BETWEEN 3 PRECEDING AND CURRENT
+  ROW)`. `ROWS` means four weeks, including a week of zero. The first weeks average fewer rows,
+  because there is no history before the series starts.
+- `units_wow_change` is `units - LAG(units)` in the same order. The first week has no previous
+  week, so the change is null.
+- `demand_rank_in_store` is `DENSE_RANK() OVER (PARTITION BY store_id, week_start ORDER BY units
+  DESC)`. Rank 1 sold the most in that store that week. Two items with the same units share the
+  rank; the next item is 2, not 3.
+- `is_latest_week` is `ROW_NUMBER() ... ORDER BY week_start DESC, wm_yr_wk DESC = 1`. `week_start`
+  picks the newest week. `wm_yr_wk` is only the tie-break, so the flag cannot flip between runs if
+  two weeks ever shared a start date.
+
+The demand forecast and the stockout score in the same job are ordinary aggregates (a 28-day mean
+and a weekday factor), not these windows. A run with no sales, including a fresh environment whose
+weekly feed was never released and whose backfill has not landed, leaves the fact empty and the
+mart's checks succeed: there is nothing to compare. `dq_checks` then only checks that the tables
+match what the code declares.
 
 ## Agents
 
