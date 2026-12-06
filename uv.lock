@@ -336,13 +336,13 @@ wheels = [
 
 [[package]]
 name = "lakehouse-platform"
-version = "3.0.0"
-source = { url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.0/lakehouse_platform-3.0.0-py3-none-any.whl" }
+version = "3.0.1"
+source = { url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.1/lakehouse_platform-3.0.1-py3-none-any.whl" }
 dependencies = [
     { name = "pyyaml" },
 ]
 wheels = [
-    { url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.0/lakehouse_platform-3.0.0-py3-none-any.whl", hash = "sha256:8329f38e2be18015e1be47c17169f1b3e4b8bf0f88078a70b3bbeff891a51935" },
+    { url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.1/lakehouse_platform-3.0.1-py3-none-any.whl", hash = "sha256:2326821bb5015a8c83003abe693e17d7eecef80fb3ca2f0b98159de1d3146e9f" },
 ]
 
 [package.optional-dependencies]
@@ -792,7 +792,7 @@ dev = [
 [package.metadata.requires-dev]
 dev = [
     { name = "delta-spark", specifier = "==4.4.1" },
-    { name = "lakehouse-platform", extras = ["context"], url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.0/lakehouse_platform-3.0.0-py3-none-any.whl" },
+    { name = "lakehouse-platform", extras = ["context"], url = "https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.1/lakehouse_platform-3.0.1-py3-none-any.whl" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pandas", specifier = ">=2.1" },
     { name = "pyarrow", specifier = ">=26.0.1" },

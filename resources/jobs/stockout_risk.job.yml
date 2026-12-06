@@ -32,7 +32,7 @@ resources:
           spec:
             environment_version: "6"
             dependencies:
-              - https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.0/lakehouse_platform-3.0.0-py3-none-any.whl
+              - https://github.com/VitorHaubold/databricks-lakehouse-demo/releases/download/platform-v3.0.1/lakehouse_platform-3.0.1-py3-none-any.whl
       tasks:
         - task_key: simulate_inventory
           timeout_seconds: 900
