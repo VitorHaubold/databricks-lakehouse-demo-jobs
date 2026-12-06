@@ -22,13 +22,13 @@ GOLD_FILES = [
     "01_dim_date.sql",
     "02_dim_store.sql",
     "03_dim_item.sql",
-    "05_dim_item_price.sql",
+    "04_dim_item_price.sql",
     "02_fact_sales_daily.sql",
     "03_fact_weather_daily.sql",
     "04_fact_inventory_daily.sql",
     "05_fact_demand_forecast.sql",
     "06_fact_stockout_risk.sql",
-    "11_fact_item_demand_weekly.sql",
+    "10_fact_item_demand_weekly.sql",
 ]
 VIEW = "gold.stockout_risk.vw_stockout_risk_latest"
 SALES_DAY = date(2016, 4, 24)

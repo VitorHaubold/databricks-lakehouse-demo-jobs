@@ -149,14 +149,14 @@ resources:
           environment_key: default
           notebook_task:
             notebook_path: ../../jobs/stockout_risk/09_gold_checks.ipynb
-        - task_key: tags
+        - task_key: fact_item_demand_weekly
           depends_on:
             - task_key: gold_checks
           timeout_seconds: 900
           max_retries: 1
           sql_task:
             file:
-              path: ../../jobs/stockout_risk/10_tags.sql
+              path: ../../jobs/stockout_risk/10_fact_item_demand_weekly.sql
             warehouse_id: ${var.warehouse_id}
             parameters:
               as_of_date: "{{job.parameters.as_of_date}}"
@@ -166,14 +166,14 @@ resources:
               conformed: "{{job.parameters.conformed}}"
               gold: "{{job.parameters.gold}}"
               ops: "{{job.parameters.ops}}"
-        - task_key: fact_item_demand_weekly
+        - task_key: tags
           depends_on:
-            - task_key: tags
+            - task_key: fact_item_demand_weekly
           timeout_seconds: 900
           max_retries: 1
           sql_task:
             file:
-              path: ../../jobs/stockout_risk/11_fact_item_demand_weekly.sql
+              path: ../../jobs/stockout_risk/11_tags.sql
             warehouse_id: ${var.warehouse_id}
             parameters:
               as_of_date: "{{job.parameters.as_of_date}}"

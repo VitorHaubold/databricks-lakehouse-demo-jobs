@@ -26,7 +26,7 @@ GOLD_FILES = [
     "01_dim_date.sql",
     "02_dim_store.sql",
     "03_dim_item.sql",
-    "05_dim_item_price.sql",
+    "04_dim_item_price.sql",
     "02_fact_sales_daily.sql",
     "03_fact_weather_daily.sql",
     "05_fact_demand_forecast.sql",

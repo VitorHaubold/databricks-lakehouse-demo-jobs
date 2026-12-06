@@ -88,7 +88,7 @@ deletes every version, which is correct only when silver really is the full hist
 
 ## Window-function mart
 
-`gold.stockout_risk.fact_item_demand_weekly` (`jobs/stockout_risk/11_fact_item_demand_weekly.sql`)
+`gold.stockout_risk.fact_item_demand_weekly` (`jobs/stockout_risk/10_fact_item_demand_weekly.sql`)
 is units per store, item and Walmart week. `dim_date` supplies the weeks. For each series the
 spine runs from its first sale week through its last, and a week with no sales is stored as 0.
 Without that fill, a `ROWS` frame would count observed weeks and silently skip a gap.

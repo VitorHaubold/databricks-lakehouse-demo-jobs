@@ -67,7 +67,7 @@ def test_rolling_average_counts_a_missing_week_as_zero(
             ("CA_1", "C", date(2024, 1, 22), 5),
         ],
     )
-    run_gold_sql(["01_dim_date.sql", "11_fact_item_demand_weekly.sql"])
+    run_gold_sql(["01_dim_date.sql", "10_fact_item_demand_weekly.sql"])
     fact = spark.table(names.table("gold", "stockout_risk", "fact_item_demand_weekly"))
 
     gap = _row(fact, "A", 2)
@@ -83,7 +83,7 @@ def test_rolling_average_counts_a_missing_week_as_zero(
     latest = {(row.item_id, row.wm_yr_wk) for row in fact.where("is_latest_week").collect()}
     assert latest == {("A", 4), ("B", 4), ("C", 4)}
 
-    run_gold_sql(["11_fact_item_demand_weekly.sql"])
+    run_gold_sql(["10_fact_item_demand_weekly.sql"])
     again = spark.table(names.table("gold", "stockout_risk", "fact_item_demand_weekly"))
     assert sorted(again.collect()) == sorted(fact.collect())
 
@@ -91,7 +91,7 @@ def test_rolling_average_counts_a_missing_week_as_zero(
 def test_no_sales_leaves_the_weekly_fact_empty(spark, names, run_gold_sql, insert_silver, weekly):
     _calendar(insert_silver)
 
-    run_gold_sql(["01_dim_date.sql", "11_fact_item_demand_weekly.sql"])
+    run_gold_sql(["01_dim_date.sql", "10_fact_item_demand_weekly.sql"])
 
     fact = spark.table(names.table("gold", "stockout_risk", "fact_item_demand_weekly"))
     assert fact.count() == 0
