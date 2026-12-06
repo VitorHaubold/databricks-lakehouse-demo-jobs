@@ -62,7 +62,6 @@ avg(units) OVER (
 
 The last task, `dq_checks`, runs the quality rules, compares each table with its `CREATE` statement to catch schema drift, and checks the consumer contract (`jobs/stockout_risk/contract.json`). Results go to the `ops` tables.
 
-![Quality results](docs/images/quality.png)
 
 ## How it deploys
 
