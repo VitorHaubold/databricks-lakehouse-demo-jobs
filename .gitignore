@@ -25,9 +25,5 @@ derby.log
 .idea/
 .DS_Store
 
-# Coding-agent and editor configuration stays local (each person keeps their own)
-CLAUDE.md
-.claude/
-.cursor/
+# Editor configuration stays local
 .vscode/
-.mcp.json
