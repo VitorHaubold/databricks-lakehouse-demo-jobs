@@ -16,6 +16,6 @@ permissions:
 
 jobs:
   ci:
-    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-ci.yml@platform-v3.0.0
+    uses: VitorHaubold/databricks-lakehouse-demo/.github/workflows/jobs-ci.yml@platform-v3.0.1
     with:
-      platform_ref: platform-v3.0.0
+      platform_ref: platform-v3.0.1
