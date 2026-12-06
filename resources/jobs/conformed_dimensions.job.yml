@@ -78,14 +78,14 @@ resources:
               silver: "{{job.parameters.silver}}"
               conformed: "{{job.parameters.conformed}}"
               ops: "{{job.parameters.ops}}"
-        - task_key: tags
+        - task_key: dim_item_price
           depends_on:
             - task_key: dim_item
           timeout_seconds: 900
           max_retries: 1
           sql_task:
             file:
-              path: ../../jobs/conformed_dimensions/04_tags.sql
+              path: ../../jobs/conformed_dimensions/04_dim_item_price.sql
             warehouse_id: ${var.warehouse_id}
             parameters:
               as_of_date: "{{job.parameters.as_of_date}}"
@@ -94,14 +94,14 @@ resources:
               silver: "{{job.parameters.silver}}"
               conformed: "{{job.parameters.conformed}}"
               ops: "{{job.parameters.ops}}"
-        - task_key: dim_item_price
+        - task_key: tags
           depends_on:
-            - task_key: tags
+            - task_key: dim_item_price
           timeout_seconds: 900
           max_retries: 1
           sql_task:
             file:
-              path: ../../jobs/conformed_dimensions/05_dim_item_price.sql
+              path: ../../jobs/conformed_dimensions/05_tags.sql
             warehouse_id: ${var.warehouse_id}
             parameters:
               as_of_date: "{{job.parameters.as_of_date}}"

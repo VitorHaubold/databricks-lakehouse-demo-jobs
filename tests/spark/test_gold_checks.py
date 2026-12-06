@@ -74,7 +74,7 @@ def test_gold_checks_pass_when_there_are_no_sales(spark, names, run_gold_sql):
 
 
 def test_gold_checks_fail_when_price_versions_overlap(spark, names, run_gold_sql):
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
     spark.sql(
         f"INSERT INTO {names.table('conformed', 'dim_item_price')} "
         "(price_version_sk, store_id, item_id, sell_price, effective_from, effective_to, "

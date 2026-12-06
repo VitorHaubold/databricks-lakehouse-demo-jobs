@@ -53,7 +53,7 @@ uv run pytest tests -m "not spark"     # add -m spark for the local Spark tests 
 
 ## SCD Type 2 price dimension
 
-`conformed.dim_item_price` (`jobs/conformed_dimensions/05_dim_item_price.sql`) keeps the weekly sell
+`conformed.dim_item_price` (`jobs/conformed_dimensions/04_dim_item_price.sql`) keeps the weekly sell
 price as a type 2 dimension. One row is one version of a store and item: `effective_from` is the
 week the price changed, `effective_to` is the day the next version starts (exclusive; `9999-12-31`
 while it is still current) and `is_current` marks that open version.

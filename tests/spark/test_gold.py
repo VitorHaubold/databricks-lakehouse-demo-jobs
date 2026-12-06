@@ -138,7 +138,7 @@ def test_dim_store_state_names(spark, names, run_gold_sql, insert_silver):
 def test_fact_sales_joins_the_price_valid_on_the_day(spark, names, run_gold_sql, insert_silver):
     _fill_silver(insert_silver)
 
-    run_gold_sql(["05_dim_item_price.sql", "02_fact_sales_daily.sql"])
+    run_gold_sql(["04_dim_item_price.sql", "02_fact_sales_daily.sql"])
 
     fact = spark.table(names.table("stockout_risk", "fact_sales_daily"))
 
@@ -159,7 +159,7 @@ def test_fact_grains_unique(spark, names, run_gold_sql, insert_silver):
     _fill_silver(insert_silver)
 
     files = [
-        "05_dim_item_price.sql",
+        "04_dim_item_price.sql",
         "02_fact_sales_daily.sql",
         "03_fact_weather_daily.sql",
         "04_fact_inventory_daily.sql",

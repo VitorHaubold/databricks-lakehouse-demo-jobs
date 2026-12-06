@@ -83,7 +83,7 @@ def test_first_load_keeps_one_version_per_price_change(
         ],
     )
 
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
 
     assert _versions(spark, names) == [
         ("CA_1", "A", W1, W3, Decimal("1.00"), False),
@@ -95,10 +95,10 @@ def test_rerun_on_the_same_prices_changes_nothing(
     spark, names, run_gold_sql, insert_silver, price_tables
 ):
     _load(insert_silver, [("CA_1", "A", W1, Decimal("1.00")), ("CA_1", "A", W3, Decimal("2.00"))])
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
     before = _versions(spark, names)
 
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
 
     assert _versions(spark, names) == before
     assert _metrics(spark, names) == {
@@ -112,10 +112,10 @@ def test_a_price_change_closes_the_previous_version(
     spark, names, run_gold_sql, insert_silver, price_tables
 ):
     _load(insert_silver, [("CA_1", "A", W1, Decimal("1.00")), ("CA_1", "A", W3, Decimal("2.00"))])
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
     _load(insert_silver, [("CA_1", "A", W4, Decimal("3.00"))])
 
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
 
     assert _versions(spark, names) == [
         ("CA_1", "A", W1, W3, Decimal("1.00"), False),
@@ -128,11 +128,11 @@ def test_a_late_week_in_the_middle_splits_the_history(
     spark, names, run_gold_sql, insert_silver, price_tables
 ):
     _load(insert_silver, [("CA_1", "A", W1, Decimal("1.00")), ("CA_1", "A", W3, Decimal("2.00"))])
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
     # Week 2 arrives after weeks 1 and 3 are already loaded, and its price is different.
     _load(insert_silver, [("CA_1", "A", W2, Decimal("1.50"))])
 
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
 
     versions = _versions(spark, names)
     assert versions == [
@@ -160,7 +160,7 @@ def test_duplicate_weeks_collapse_to_one_version(
         ],
     )
 
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
 
     assert _versions(spark, names) == [
         ("CA_1", "A", W1, W2, Decimal("1.00"), False),
@@ -169,8 +169,8 @@ def test_duplicate_weeks_collapse_to_one_version(
 
 
 def test_empty_prices_leave_an_empty_dimension(spark, names, run_gold_sql, price_tables):
-    run_gold_sql(["05_dim_item_price.sql"])
-    run_gold_sql(["05_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
+    run_gold_sql(["04_dim_item_price.sql"])
 
     assert _versions(spark, names) == []
     assert _metrics(spark, names)["numTargetRowsDeleted"] == 0
