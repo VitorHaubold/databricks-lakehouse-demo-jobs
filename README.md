@@ -87,4 +87,4 @@ Follow the platform's [adding a job guide](https://github.com/VitorHaubold/datab
 - Sales, calendar and prices: the [M5 Forecasting - Accuracy](https://www.kaggle.com/competitions/m5-forecasting-accuracy) competition on Kaggle, under its competition terms. The data is not in this repo.
 - Weather: [Open-Meteo](https://open-meteo.com), under its terms of use.
 - Inventory and purchase orders: simulated.
-- The code is MIT licensed, like the platform. No data is in this repo.
+- The code is MIT licensed (see [LICENSE](LICENSE)). No data is in this repo.
