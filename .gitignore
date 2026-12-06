@@ -21,11 +21,13 @@ spark-warehouse/
 metastore_db/
 derby.log
 
-# Editors and OS (the committed MCP config is the one file kept)
-.vscode/*
-!.vscode/mcp.json
+# Editors and OS
 .idea/
 .DS_Store
 
-# Claude Code personal permission overrides (never shared)
-.claude/settings.local.json
+# Coding-agent and editor configuration stays local (each person keeps their own)
+CLAUDE.md
+.claude/
+.cursor/
+.vscode/
+.mcp.json

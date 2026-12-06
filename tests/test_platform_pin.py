@@ -1,4 +1,4 @@
-"""One platform version everywhere: platform.yml, the ci ref, the MCP configs, pyproject."""
+"""One platform version everywhere: platform.yml, the ci ref, pyproject and the generate notebook."""
 
 import re
 from pathlib import Path
@@ -6,9 +6,6 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 WORKFLOWS = (".github/workflows/ci.yml",)
 WHEEL_FILES = (
-    ".mcp.json",
-    ".cursor/mcp.json",
-    ".vscode/mcp.json",
     "pyproject.toml",
     "jobs/_generate.ipynb",
 )
